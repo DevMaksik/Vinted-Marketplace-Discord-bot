@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ProviderKey {
+  mock
+  vinted
+  facebook_marketplace
+  email_notifications
+  approved_feed
+  manual
+  file_import
+}
+
+model Brand {
+  id             String          @id @default(cuid())
+  name           String
+  normalizedName String          @unique
+  aliasesJson    String          @default("[]")
+  enabled        Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  filters        ListingFilter[]
+}
+
+model ListingFilter {
+  id                    String       @id @default(cuid())
+  name                  String
+  providerKey           ProviderKey
+  brandId               String?
+  brand                 Brand?       @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  enabled               Boolean      @default(true)
+  minPriceCents         Int?
+  maxPriceCents         Int?
+  currency              String?
+  sizesJson             String       @default("[]")
+  requiredKeywordsJson  String       @default("[]")
+  excludedKeywordsJson  String       @default("[]")
+  notifyPriceDrops      Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  matchRecords          MatchRecord[]
+
+  @@index([enabled, providerKey])
+  @@index([brandId])
+}
+
+model StoredListing {
+  id                 String              @id @default(cuid())
+  providerKey        ProviderKey
+  externalId         String
+  canonicalUrl       String
+  title              String
+  description        String?
+  brandName          String?
+  sizeLabel          String?
+  imageUrl           String?
+  priceCents         Int?
+  currency           String?
+  sellerDisplayName  String?
+  sourceCreatedAt    DateTime?
+  firstSeenAt        DateTime            @default(now())
+  lastSeenAt         DateTime            @default(now())
+  priceHistory       PriceHistoryEntry[]
+  matchRecords       MatchRecord[]
+
+  @@unique([providerKey, externalId])
+  @@unique([providerKey, canonicalUrl])
+  @@index([firstSeenAt])
+}
+
+model PriceHistoryEntry {
+  id          String        @id @default(cuid())
+  listingId   String
+  listing     StoredListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  priceCents  Int?
+  currency    String?
+  recordedAt  DateTime      @default(now())
+  notified    Boolean       @default(false)
+
+  @@index([listingId, recordedAt])
+}
+
+model MatchRecord {
+  id         String        @id @default(cuid())
+  listingId  String
+  filterId   String
+  listing    StoredListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  filter     ListingFilter @relation(fields: [filterId], references: [id], onDelete: Cascade)
+  matchedAt  DateTime      @default(now())
+  notifiedAt DateTime?
+
+  @@unique([listingId, filterId])
+  @@index([filterId])
+}
+
+model GuildSettings {
+  id                    String   @id @default("default")
+  notificationChannelId String?
+  adminUserIdsJson      String   @default("[]")
+  adminRoleIdsJson      String   @default("[]")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model SchedulerState {
+  id                    String    @id @default("default")
+  intervalMinutes       Int       @default(180)
+  paused                Boolean   @default(false)
+  lastCycleAt           DateTime?
+  lastSuccessfulCycleAt DateTime?
+  nextCycleAt           DateTime?
+  lastListingsFetched   Int       @default(0)
+  lastNotificationsSent Int       @default(0)
+  lastProvidersChecked  Int       @default(0)
+  lastWarningsJson      String    @default("[]")
+  consecutiveFailures   Int       @default(0)
+  updatedAt             DateTime  @updatedAt
+}
+
+model MonitoringCycle {
+  id                String   @id @default(cuid())
+  startedAt         DateTime @default(now())
+  finishedAt        DateTime?
+  status            String
+  providersChecked  Int      @default(0)
+  listingsFetched   Int      @default(0)
+  notificationsSent Int      @default(0)
+  warningsJson      String   @default("[]")
+  errorMessage      String?
+
+  @@index([startedAt])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

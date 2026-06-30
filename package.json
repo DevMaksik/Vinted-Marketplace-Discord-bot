@@ -1,0 +1,59 @@
+{
+  "name": "discord-listing-monitor-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Produkcyjny bot Discord do legalnego monitorowania i importowania ogloszen odziezowych.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "discord:register": "tsx scripts/register-commands.ts",
+    "db:generate": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "healthcheck": "node dist/scripts/healthcheck.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.10.1",
+    "date-fns": "^4.1.0",
+    "discord.js": "^14.21.0",
+    "dotenv": "^16.5.0",
+    "fast-xml-parser": "^5.9.3",
+    "imapflow": "^1.4.3",
+    "mailparser": "^3.9.12",
+    "p-limit": "^6.2.0",
+    "pino": "^9.7.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^22.15.34",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.29.0",
+    "eslint-config-prettier": "^10.1.5",
+    "globals": "^15.15.0",
+    "prettier": "^3.5.3",
+    "prisma": "^6.10.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.35.0",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "undici": "^7.16.0"
+  }
+}

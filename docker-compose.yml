@@ -1,0 +1,45 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "dist/scripts/healthcheck.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+  facebook-marketplace-api:
+    profiles: ["facebook"]
+    build:
+      context: ./services/facebook-marketplace-api
+    restart: unless-stopped
+    environment:
+      FACEBOOK_MARKETPLACE_HOST: 0.0.0.0
+      FACEBOOK_MARKETPLACE_PORT: 8000
+      FACEBOOK_MARKETPLACE_HEADLESS: "true"
+      FACEBOOK_MARKETPLACE_MAX_ITEMS: "30"
+      FACEBOOK_MARKETPLACE_TIMEOUT_MS: "45000"
+      FACEBOOK_MARKETPLACE_STORAGE_STATE: /app/session/storage-state.json
+    volumes:
+      - ./data/facebook-session:/app/session
+    ports:
+      - "127.0.0.1:8000:8000"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"

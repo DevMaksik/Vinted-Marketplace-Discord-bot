@@ -1,0 +1,2 @@
+-- SQLite enum values are represented by Prisma at application level.
+-- This migration documents adding ProviderKey.approved_feed.

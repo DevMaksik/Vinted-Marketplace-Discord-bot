@@ -1,0 +1,13 @@
+[
+  {
+    "externalId": "manual-001",
+    "url": "https://devmaks.pl/manual/oferta-001",
+    "title": "Ralph Lauren koszula",
+    "description": "Przykladowy rekord importowany z legalnego pliku JSON.",
+    "brandName": "Ralph Lauren",
+    "sizeLabel": "M",
+    "priceCents": 12900,
+    "currency": "PLN",
+    "sourceCreatedAt": "2026-06-28T10:00:00.000Z"
+  }
+]
